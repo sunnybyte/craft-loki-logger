@@ -107,7 +107,8 @@ class LokiTarget extends Target
      *    (utilities/show-utility), the queue HUD, SVG icons, update checks, etc.
      *    (queue/*, app/*). Without this they'd flood Loki continuously.
      *  - The queue worker itself (queue/run, queue/exec, under queue/*). Locally
-     *    Craft runs the queue over web, on Cloud over the console. Without this
+     *    Craft runs the queue over web; on Cloud each job runs as its own
+     *    console command, cloud/queue/exec (under cloud/queue/*). Without this
      *    the worker ships its own bootstrap logs as a new PushLogsJob, which the
      *    worker then runs, booting and re-logging again: a feedback loop.
      * A genuine error on any of these routes still gets through.
@@ -116,6 +117,7 @@ class LokiTarget extends Target
         'users/session-info',
         'utilities/show-utility',
         'queue/*',
+        'cloud/queue/*',
         'app/*',
     ];
 
@@ -381,8 +383,9 @@ class LokiTarget extends Target
      * both web and console requests by the time export() runs at shutdown. This
      * is more reliable than getActionSegments(), which is null for CP routes
      * like utilities/show-utility. Console requests are matched too, so the
-     * queue worker (console queue/run|exec on Cloud, under queue/*) is excluded;
-     * other console commands don't match and keep logging normally.
+     * queue worker is excluded: console queue/run|exec (under queue/*), and on
+     * Cloud cloud/queue/exec (under cloud/queue/*). Other console commands
+     * don't match and keep logging normally.
      */
     private function isExcludedRequest(): bool
     {

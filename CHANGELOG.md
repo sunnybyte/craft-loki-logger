@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 - 2026-12-10
+
+- Fixed the Craft Cloud queue worker (`cloud/queue/exec`) shipping its own bootstrap info logs (DB connection, plugin
+  init) to Loki in devMode. It's now treated like `queue/*`: only errors are sent.
+
 ## 1.0.2 - 2026-10-01
 
 - Added a **Suppressed logs** setting to drop log lines by category (exact or `*` prefix) and/or message substring
